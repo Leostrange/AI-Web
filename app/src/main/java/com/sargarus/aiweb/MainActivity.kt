@@ -41,6 +41,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewStartUpConfig
 import androidx.webkit.WebViewStartUpResult
 import java.net.InetAddress
@@ -252,6 +254,8 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.loadsImagesAutomatically = true
+            settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+            settings.mediaPlaybackRequiresUserGesture = true
             // Keep the original forced GPU layer enabled by default.
             // Users can switch to Android's standard WebView rendering in Settings.
             settings.javaScriptCanOpenWindowsAutomatically = false
@@ -264,6 +268,7 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = true
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            enableBackForwardCacheIfSupported(this)
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             addJavascriptInterface(DownloadBridge(), "AIWebNative")
@@ -329,6 +334,14 @@ class MainActivity : Activity() {
                     openExternalLink(uri)
                     return true
                 }
+
+                override fun onRenderProcessGone(
+                    view: WebView,
+                    detail: android.webkit.RenderProcessGoneDetail
+                ): Boolean {
+                    recoverFromRendererTermination(view)
+                    return true
+                }
             }
             setDownloadListener(DownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
                 enqueueDownload(url, userAgent, contentDisposition, mimeType)
@@ -387,6 +400,37 @@ class MainActivity : Activity() {
         drawer.isClickable = true
         drawer.isFocusable = true
         setContentView(root)
+    }
+
+    @androidx.annotation.OptIn(markerClass = [WebSettingsCompat.ExperimentalBackForwardCache::class])
+    private fun enableBackForwardCacheIfSupported(target: WebView) {
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
+            runCatching {
+                WebSettingsCompat.setBackForwardCacheEnabled(target.settings, true)
+            }
+        }
+    }
+
+    /**
+     * Rebuild the WebView after Chromium's isolated renderer is killed or crashes.
+     * A terminated WebView instance is never reused.
+     */
+    private fun recoverFromRendererTermination(terminatedView: WebView) {
+        val restoreUrl = currentPageUrl ?: terminatedView.url
+        val returnToHome = homeScreen?.visibility == View.VISIBLE || restoreUrl.isNullOrBlank()
+        (terminatedView.parent as? ViewGroup)?.removeView(terminatedView)
+        terminatedView.destroy()
+        if (isFinishing || isDestroyed) return
+
+        currentPageUrl = null
+        buildInterface()
+        if (returnToHome) {
+            showHomeScreen()
+        } else {
+            hideHomeScreen()
+            webView.loadUrl(restoreUrl!!)
+        }
+        Toast.makeText(this, "WebView восстановлен после сбоя движка", Toast.LENGTH_SHORT).show()
     }
 
     /**
@@ -1821,6 +1865,16 @@ class MainActivity : Activity() {
         else showHomeScreen()
     }
 
+    override fun onPause() {
+        if (::webView.isInitialized) webView.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) webView.onResume()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         if (::webView.isInitialized) webView.saveState(outState)
         super.onSaveInstanceState(outState)
@@ -1831,7 +1885,9 @@ class MainActivity : Activity() {
         fileChooserCallback = null
         currentPageUrl = null
         if (::webView.isInitialized) {
+            (webView.parent as? ViewGroup)?.removeView(webView)
             webView.stopLoading()
+            webView.clearHistory()
             webView.destroy()
         }
         if (dnsWarmupExecutorDelegate.isInitialized()) dnsWarmupExecutor.shutdownNow()
