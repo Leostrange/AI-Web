@@ -469,8 +469,8 @@ class MainActivity : Activity() {
             }
             runOnUiThread {
                 if (!isFinishing && !isDestroyed && dialog.isShowing) {
-                    report.append("\\n" + results.joinToString("\\n"))
-                    report.append("\\n\\nDNS проверяет только разрешение имени; доступность сайта и авторизацию не подтверждает.")
+                    report.append("\n" + results.joinToString("\n"))
+                    report.append("\n\nDNS проверяет только разрешение имени; доступность сайта и авторизацию не подтверждает.")
                 }
             }
         }
