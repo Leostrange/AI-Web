@@ -402,7 +402,6 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
-    @androidx.annotation.OptIn(markerClass = [WebSettingsCompat.ExperimentalBackForwardCache::class])
     private fun enableBackForwardCacheIfSupported(target: WebView) {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
             runCatching {
