@@ -117,6 +117,7 @@ class MainActivity : Activity() {
     private var edgeDownY = 0f
     private var trackingEdgeSwipe = false
     @Volatile private var currentPageUrl: String? = null
+    private var pageLoadStartedAtMs: Long? = null
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserRequest = 4107
     private var pendingSavedState: Bundle? = null
@@ -319,11 +320,16 @@ class MainActivity : Activity() {
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                     currentPageUrl = url
+                    pageLoadStartedAtMs = android.os.SystemClock.elapsedRealtime()
                     super.onPageStarted(view, url, favicon)
                 }
 
                 override fun onPageFinished(view: WebView, url: String) {
                     currentPageUrl = url
+                    pageLoadStartedAtMs?.let { started ->
+                        prefs.edit().putLong("diagnostics_last_load_ms", (android.os.SystemClock.elapsedRealtime() - started).coerceAtLeast(0L)).apply()
+                    }
+                    pageLoadStartedAtMs = null
                     super.onPageFinished(view, url)
                     if (::swipeRefresh.isInitialized) swipeRefresh.isRefreshing = false
                     view.evaluateJavascript(BLOB_DOWNLOAD_SCRIPT, null)
@@ -407,6 +413,69 @@ class MainActivity : Activity() {
         setContentView(root)
     }
 
+    private fun showWebViewDiagnostics() {
+        val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            runCatching { WebView.getCurrentWebViewPackage() }.getOrNull()
+        } else null
+        val memoryInfo = android.os.Debug.MemoryInfo()
+        runCatching { android.os.Debug.getMemoryInfo(memoryInfo) }
+        val runtime = Runtime.getRuntime()
+        val usedHeapMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L)
+        val pssMb = memoryInfo.totalPss / 1024
+        val bfcacheSupported = WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)
+        val rendererRestarts = prefs.getInt("diagnostics_renderer_restarts", 0)
+        val lastLoad = prefs.getLong("diagnostics_last_load_ms", -1L)
+        val gpuMode = if (::webView.isInitialized && webView.layerType == View.LAYER_TYPE_HARDWARE) {
+            "Аппаратный слой WebView"
+        } else {
+            "Стандартная отрисовка Android"
+        }
+        val report = TextView(this).apply {
+            textSize = 14f
+            setTextColor(foreground())
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+            text = buildString {
+                appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+                appendLine("Устройство: ${Build.MANUFACTURER} ${Build.MODEL}")
+                appendLine("WebView: ${packageInfo?.versionName ?: "недоступно"}")
+                appendLine("Пакет движка: ${packageInfo?.packageName ?: "не определён"}")
+                appendLine("Рендеринг: Chromium Blink")
+                appendLine("GPU: $gpuMode")
+                appendLine("BackForwardCache: ${if (bfcacheSupported) "поддерживается" else "не поддерживается"}")
+                appendLine("Память процесса (PSS): ${pssMb} МБ")
+                appendLine("Heap приложения: ${usedHeapMb} МБ")
+                appendLine("Последняя загрузка: ${if (lastLoad >= 0) "$lastLoad мс" else "пока нет данных"}")
+                appendLine("Перезапуски Renderer: $rendererRestarts")
+                appendLine()
+                append("DNS-проверка сервисов: выполняется…")
+            }
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Диагностика AI Web")
+            .setView(ScrollView(this).apply { addView(report) })
+            .setPositiveButton("Закрыть", null)
+            .create()
+        dialog.show()
+        val hosts = listOf(
+            "ChatGPT" to "chatgpt.com",
+            "Google AI" to "www.google.com",
+            "DeepSeek" to "chat.deepseek.com",
+            "Grok" to "grok.com"
+        )
+        dnsWarmupExecutor.execute {
+            val results = hosts.map { (name, host) ->
+                val resolved = runCatching { InetAddress.getAllByName(host).isNotEmpty() }.getOrDefault(false)
+                "$name: ${if (resolved) "DNS OK" else "DNS ошибка"}"
+            }
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed && dialog.isShowing) {
+                    report.append("\\n" + results.joinToString("\\n"))
+                    report.append("\\n\\nDNS проверяет только разрешение имени; доступность сайта и авторизацию не подтверждает.")
+                }
+            }
+        }
+    }
+
     private fun enableBackForwardCacheIfSupported(target: WebView) {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.BACK_FORWARD_CACHE)) {
             runCatching {
@@ -420,6 +489,7 @@ class MainActivity : Activity() {
      * A terminated WebView instance is never reused.
      */
     private fun recoverFromRendererTermination(terminatedView: WebView) {
+        prefs.edit().putInt("diagnostics_renderer_restarts", prefs.getInt("diagnostics_renderer_restarts", 0) + 1).apply()
         val restoreUrl = currentPageUrl ?: terminatedView.url
         val returnToHome = homeScreen?.visibility == View.VISIBLE || restoreUrl.isNullOrBlank()
         (terminatedView.parent as? ViewGroup)?.removeView(terminatedView)
@@ -665,6 +735,9 @@ class MainActivity : Activity() {
         })
 
         content.addView(sectionTitle("БРАУЗЕР"))
+        content.addView(navItem("ⓘ", "Диагностика WebView", "Версия Chromium, Renderer, память и DNS сервисов") {
+            showWebViewDiagnostics()
+        })
         content.addView(settingToggle(
             "Принудительный GPU-слой WebView",
             "Включено — аппаратный слой; выключено — стандартная отрисовка Android",
