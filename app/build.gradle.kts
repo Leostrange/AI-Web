@@ -15,8 +15,8 @@ android {
         applicationId = "com.sargarus.aiweb"
         minSdk = 23
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.2"
+        versionCode = 14
+        versionName = "1.3"
     }
     val releaseStorePath = System.getenv("AIWEB_KEYSTORE_PATH")
     val releaseStorePassword = System.getenv("AIWEB_KEYSTORE_PASSWORD")
