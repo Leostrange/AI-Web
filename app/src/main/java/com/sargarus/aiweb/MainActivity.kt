@@ -1958,7 +1958,7 @@ class MainActivity : Activity() {
 
         val now = android.os.SystemClock.elapsedRealtime()
         // Avoid repeating the same cache trim when Android sends adjacent callbacks.
-        if (now - lastWebViewMemoryTrimAtMs < 5_000L) return
+        if (lastWebViewMemoryTrimAtMs != 0L && now - lastWebViewMemoryTrimAtMs < 5_000L) return
         lastWebViewMemoryTrimAtMs = now
         runCatching {
             // Clear only WebView's in-memory resource cache. Keep disk cache,
