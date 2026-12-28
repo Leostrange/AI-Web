@@ -251,6 +251,11 @@ class MainActivity : Activity() {
         configureWindowInsets(root, bg)
         webView = WebView(this).apply {
             setBackgroundColor(if (isDark()) Color.BLACK else Color.WHITE)
+            // Keep the renderer responsive while this WebView is visible, but let
+            // Android lower its priority when the app is showing the home screen.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+            }
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.loadsImagesAutomatically = true
