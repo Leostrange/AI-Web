@@ -65,6 +65,9 @@ import kotlin.math.min
  */
 private const val MAX_BLOB_BASE64_CHARS = 32_000_000
 
+internal fun shouldClearWebViewMemoryCache(trimLevel: Int): Boolean =
+    trimLevel >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+
 private class EdgeOnlySwipeRefreshLayout(
     context: Context,
     private val touchBandTopPx: Int,
@@ -118,6 +121,7 @@ class MainActivity : Activity() {
     private var trackingEdgeSwipe = false
     @Volatile private var currentPageUrl: String? = null
     private var pageLoadStartedAtMs: Long? = null
+    private var lastWebViewMemoryTrimAtMs = 0L
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserRequest = 4107
     private var pendingSavedState: Bundle? = null
@@ -446,6 +450,9 @@ class MainActivity : Activity() {
                 appendLine("Heap приложения: ${usedHeapMb} МБ")
                 appendLine("Последняя загрузка: ${if (lastLoad >= 0) "$lastLoad мс" else "пока нет данных"}")
                 appendLine("Перезапуски Renderer: $rendererRestarts")
+                appendLine("События нехватки памяти: ${prefs.getInt("diagnostics_memory_pressure_events", 0)}")
+                appendLine("Очистки кэша памяти WebView: ${prefs.getInt("diagnostics_webview_cache_trims", 0)}")
+                appendLine("Последний уровень trim: ${prefs.getInt("diagnostics_last_memory_trim_level", -1).let { if (it < 0) "нет данных" else it.toString() }}")
                 appendLine()
                 append("DNS-проверка сервисов: выполняется…")
             }
@@ -1940,6 +1947,38 @@ class MainActivity : Activity() {
         else if (homeScreen?.visibility == View.VISIBLE) super.onBackPressed()
         else if (::webView.isInitialized && webView.canGoBack()) webView.goBack()
         else showHomeScreen()
+    }
+
+    private fun trimWebViewMemoryCache(trimLevel: Int) {
+        prefs.edit()
+            .putInt("diagnostics_memory_pressure_events", prefs.getInt("diagnostics_memory_pressure_events", 0) + 1)
+            .putInt("diagnostics_last_memory_trim_level", trimLevel)
+            .apply()
+        if (!::webView.isInitialized || isFinishing || isDestroyed) return
+
+        val now = android.os.SystemClock.elapsedRealtime()
+        // Avoid repeating the same cache trim when Android sends adjacent callbacks.
+        if (now - lastWebViewMemoryTrimAtMs < 5_000L) return
+        lastWebViewMemoryTrimAtMs = now
+        runCatching {
+            // Clear only WebView's in-memory resource cache. Keep disk cache,
+            // cookies, local storage and page history intact.
+            webView.clearCache(false)
+        }.onSuccess {
+            prefs.edit()
+                .putInt("diagnostics_webview_cache_trims", prefs.getInt("diagnostics_webview_cache_trims", 0) + 1)
+                .apply()
+        }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (shouldClearWebViewMemoryCache(level)) trimWebViewMemoryCache(level)
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        trimWebViewMemoryCache(android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
     }
 
     override fun onPause() {
