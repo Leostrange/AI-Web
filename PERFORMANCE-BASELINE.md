@@ -29,7 +29,7 @@ Run the same sequence on the same physical device, Android build, WebView provid
 ## Current known baseline
 
 - Primary target for physical-device validation: Realme 9 Pro, Android 14, Android System WebView 159.0.8154.107 (reported by the user).
-- Existing app diagnostics report Android/WebView versions, PSS, app heap, last navigation duration, local Navigation Timing milestones, bounded UI frame pacing, renderer restarts, memory-pressure events, cache trims, and DNS resolution.
+- Existing app diagnostics report Android/WebView versions, PSS, app heap, cold launch and warm resume timing, last navigation duration, local Navigation Timing milestones, bounded UI frame pacing, renderer restarts, memory-pressure events, cache trims, and DNS resolution.
 - The 1.6 CI workflow previously passed lint, JVM tests, Android 15 emulator test, Baseline Profile generation, CodeQL, release APK build, and APK signature verification.
 - No physical Realme 9 Pro benchmark has been run yet.
 
@@ -38,5 +38,6 @@ Run the same sequence on the same physical device, Android build, WebView provid
 1. Add deterministic frame-interval aggregation and unit tests (complete).
 2. Connect sampling to a bounded, lifecycle-aware Choreographer collector in diagnostics (complete).
 3. Capture numeric Navigation Timing API milestones (DNS, connect, TTFB, DOM milestones, load and transfer size) locally after page load; do not collect page content or URLs (complete).
-4. Extend diagnostics with repeatable cold/warm startup samples and compare navigation timing across repeated loads (next).
+4. Record cold launch time from Activity creation to the first home-screen pre-draw, and warm resume time to the next frame; show the latest values in diagnostics (complete).
+5. Compare repeated cold/warm startup and navigation samples under controlled conditions; do not change WebView/GPU policy without evidence (next).
 4. Build and run CI; compare GPU ON/OFF only in a controlled environment before considering any default change.
