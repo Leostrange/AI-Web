@@ -26,6 +26,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.view.Choreographer
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -121,6 +122,28 @@ class MainActivity : Activity() {
     private var trackingEdgeSwipe = false
     @Volatile private var currentPageUrl: String? = null
     private var pageLoadStartedAtMs: Long? = null
+    private var frameProbeActive = false
+    private var frameProbeStartNanos = 0L
+    private var frameProbeLastNanos = 0L
+    private val frameProbeIntervalsNanos = ArrayList<Long>()
+    private var frameProbeReport: TextView? = null
+    private var frameProbeDialog: AlertDialog? = null
+    private val frameProbeCallback = object : Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!frameProbeActive) return
+            if (frameProbeStartNanos == 0L) frameProbeStartNanos = frameTimeNanos
+            if (frameProbeLastNanos > 0L) {
+                val interval = frameTimeNanos - frameProbeLastNanos
+                if (interval in 1L..1_000_000_000L) frameProbeIntervalsNanos.add(interval)
+            }
+            frameProbeLastNanos = frameTimeNanos
+            if (frameTimeNanos - frameProbeStartNanos >= 10_000_000_000L) {
+                finishFramePacingProbe()
+            } else {
+                Choreographer.getInstance().postFrameCallback(this)
+            }
+        }
+    }
     private var lastWebViewMemoryTrimAtMs = 0L
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private val fileChooserRequest = 4107
@@ -462,7 +485,9 @@ class MainActivity : Activity() {
             .setView(ScrollView(this).apply { addView(report) })
             .setPositiveButton("Закрыть", null)
             .create()
+        dialog.setOnDismissListener { stopFramePacingProbe() }
         dialog.show()
+        startFramePacingProbe(report, dialog)
         val hosts = listOf(
             "ChatGPT" to "chatgpt.com",
             "Google AI" to "www.google.com",
@@ -481,6 +506,58 @@ class MainActivity : Activity() {
                 }
             }
         }
+    }
+
+    /**
+     * Samples Android UI frame callbacks for ten seconds while diagnostics is open.
+     * This measures app/UI frame pacing, not Chromium's independent renderer FPS.
+     */
+    private fun startFramePacingProbe(report: TextView, dialog: AlertDialog) {
+        stopFramePacingProbe()
+        frameProbeIntervalsNanos.clear()
+        frameProbeStartNanos = 0L
+        frameProbeLastNanos = 0L
+        frameProbeReport = report
+        frameProbeDialog = dialog
+        frameProbeActive = true
+        report.append("\n\nКадры интерфейса: измерение 10 секунд…")
+        Choreographer.getInstance().postFrameCallback(frameProbeCallback)
+    }
+
+    private fun finishFramePacingProbe() {
+        frameProbeActive = false
+        val summary = PerformanceMetrics.summarizeFrameIntervals(frameProbeIntervalsNanos)
+        val message = if (summary == null) {
+            "Кадры интерфейса: недостаточно данных."
+        } else {
+            prefs.edit()
+                .putInt("diagnostics_frame_samples", summary.sampleCount)
+                .putFloat("diagnostics_frame_avg_ms", summary.averageFrameMs.toFloat())
+                .putFloat("diagnostics_frame_p95_ms", summary.p95FrameMs.toFloat())
+                .putFloat("diagnostics_frame_fps", summary.estimatedFps.toFloat())
+                .putInt("diagnostics_frame_over_budget", summary.overBudgetFrames)
+                .putInt("diagnostics_frame_severe_jank", summary.severeJankFrames)
+                .putLong("diagnostics_frame_measured_at", System.currentTimeMillis())
+                .apply()
+            buildString {
+                appendLine("Кадры интерфейса (10 сек):")
+                appendLine("Средний интервал: ${"%.2f".format(java.util.Locale.US, summary.averageFrameMs)} мс")
+                appendLine("95-й перцентиль: ${"%.2f".format(java.util.Locale.US, summary.p95FrameMs)} мс")
+                appendLine("Оценка частоты: ${"%.1f".format(java.util.Locale.US, summary.estimatedFps)} FPS")
+                appendLine("Интервалы >16,67 мс: ${summary.overBudgetFrames}")
+                append("Интервалы >33,33 мс: ${summary.severeJankFrames}")
+            }
+        }
+        if (frameProbeDialog?.isShowing == true) frameProbeReport?.append("\n\n$message")
+        frameProbeReport = null
+        frameProbeDialog = null
+    }
+
+    private fun stopFramePacingProbe() {
+        if (frameProbeActive) Choreographer.getInstance().removeFrameCallback(frameProbeCallback)
+        frameProbeActive = false
+        frameProbeReport = null
+        frameProbeDialog = null
     }
 
     private fun enableBackForwardCacheIfSupported(target: WebView) {
@@ -1982,6 +2059,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        stopFramePacingProbe()
         if (::webView.isInitialized) webView.onPause()
         super.onPause()
     }
