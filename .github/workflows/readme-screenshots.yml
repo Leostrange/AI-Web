@@ -1,0 +1,74 @@
+name: Capture AI Web README screenshots
+on:
+  push:
+    branches: [docs/github-home-refresh]
+    paths:
+      - '.github/workflows/readme-screenshots.yml'
+      - 'README.md'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/github-home-refresh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Download published 1.2 APK
+        run: |
+          mkdir -p /tmp/aiweb-shots
+          curl -fL "https://github.com/Sargarus666/AI-Web/releases/download/Aii/AI-Web-1.2.apk" -o /tmp/aiweb-shots/AI-Web-1.2.apk
+      - name: Capture screens on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install /tmp/aiweb-shots/AI-Web-1.2.apk
+            adb shell monkey -p com.sargarus.aiweb 1
+            for i in $(seq 1 30); do
+              adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+              adb shell cat /sdcard/window.xml | grep -q 'Выберите AI-сервис' && break
+              sleep 2
+            done
+            sleep 3
+            mkdir -p docs/screenshots
+            adb shell screencap -p /sdcard/aiweb-home.png
+            adb pull /sdcard/aiweb-home.png docs/screenshots/home.png
+            adb shell input swipe 4 1000 460 1000 450 400
+            sleep 1
+            adb shell screencap -p /sdcard/aiweb-drawer.png
+            adb pull /sdcard/aiweb-drawer.png docs/screenshots/navigation.png
+            adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1
+            adb pull /sdcard/window.xml /tmp/aiweb-window.xml
+            python3 - <<'PY'
+            import re
+            xml = open('/tmp/aiweb-window.xml', encoding='utf-8').read()
+            match = re.search(r'<node[^>]*text="Настройки"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"', xml)
+            if not match:
+                raise SystemExit("Не удалось найти пункт «Настройки» в меню эмулятора")
+            x1,y1,x2,y2 = map(int, match.groups())
+            print(f"Tap Settings at {(x1+x2)//2},{(y1+y2)//2}")
+            import subprocess
+            subprocess.run(["adb","shell","input","tap",str((x1+x2)//2),str((y1+y2)//2)],check=True)
+            PY
+            sleep 2
+            adb shell screencap -p /sdcard/aiweb-settings.png
+            adb pull /sdcard/aiweb-settings.png docs/screenshots/settings.png
+      - name: Commit screenshots to documentation branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          git commit -m "docs: add emulator screenshots for README" || echo "No screenshot changes"
+          git push
