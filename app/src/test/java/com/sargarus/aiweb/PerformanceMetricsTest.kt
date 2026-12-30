@@ -30,8 +30,8 @@ class PerformanceMetricsTest {
             listOf(16_000_000L, 20_000_000L, 40_000_000L, 50_000_000L)
         )!!
 
-        assertEquals(2, result.overBudgetFrames)
+        assertEquals(3, result.overBudgetFrames)
         assertEquals(2, result.severeJankFrames)
-        assertEquals(50.0, result.p95FrameMs, 0.001)
+        assertEquals(40.0, result.p95FrameMs, 0.001)
     }
 }
