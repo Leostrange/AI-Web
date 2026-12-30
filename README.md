@@ -12,6 +12,9 @@
       <img src="https://img.shields.io/github/actions/workflow/status/Sargarus666/AI-Web/android.yml.svg?branch=main&style=for-the-badge&label=%D0%A1%D0%B1%D0%BE%D1%80%D0%BA%D0%B0&logo=githubactions&logoColor=white" alt="Статус сборки" />
     </a>
     <img src="https://img.shields.io/badge/Android-6.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 6.0 и новее" />
+    <a href="https://4pda.to/forum/index.php?showtopic=1077922&amp;view=findpost&amp;p=146645057">
+      <img src="https://img.shields.io/badge/4PDA-Обсуждение-2F6F9F?style=for-the-badge" alt="Обсуждение AI Web на 4PDA" />
+    </a>
   </p>
 
   <p>
