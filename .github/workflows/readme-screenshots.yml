@@ -54,7 +54,7 @@ jobs:
             python3 - <<'PY'
             import re
             xml = open('/tmp/aiweb-window.xml', encoding='utf-8').read()
-            match = re.search(r'<node[^>]*text="Настройки"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"', xml)
+            match = re.search(r'<node[^>]*text="Настройки"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
             if not match:
                 raise SystemExit("Не удалось найти пункт «Настройки» в меню эмулятора")
             x1,y1,x2,y2 = map(int, match.groups())
