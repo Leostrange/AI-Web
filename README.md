@@ -2,6 +2,7 @@
   <img src="app/src/main/res/drawable-nodpi/ic_aiweb_launcher.webp" alt="Иконка приложения AI Web" width="112" />
   <h1>AI Web</h1>
   <p><strong>Популярные ИИ-сервисы — в одном Android-приложении.</strong></p>
+  <p><strong>Разработано специально для сообщества <a href="https://4pda.to/forum/index.php?showtopic=1077922&amp;view=findpost&amp;p=146645057">4PDA</a>.</strong></p>
   <p>Единый интерфейс, встроенный браузер и удобная настройка собственных ИИ-сервисов.</p>
 
   <p>
