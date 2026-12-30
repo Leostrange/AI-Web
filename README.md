@@ -9,7 +9,7 @@
       <img src="https://img.shields.io/badge/Последний_релиз-1.2-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Последний опубликованный релиз 1.2" />
     </a>
     <a href="https://github.com/Sargarus666/AI-Web/actions/workflows/android.yml">
-      <img src="https://github.com/Sargarus666/AI-Web/actions/workflows/android.yml/badge.svg?branch=main" alt="Статус сборки" height="28" />
+      <img src="https://img.shields.io/github/actions/workflow/status/Sargarus666/AI-Web/android.yml.svg?branch=main&style=for-the-badge&label=%D0%A1%D0%B1%D0%BE%D1%80%D0%BA%D0%B0&logo=githubactions&logoColor=white" alt="Статус сборки" />
     </a>
     <img src="https://img.shields.io/badge/Android-6.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 6.0 и новее" />
   </p>
