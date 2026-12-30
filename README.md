@@ -6,7 +6,7 @@
 
   <p>
     <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">
-      <img src="https://img.shields.io/badge/Latest_release-1.2-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Latest release 1.2" />
+      <img src="https://img.shields.io/badge/Latest_release-1.2-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Latest published release 1.2" />
     </a>
     <a href="https://github.com/Sargarus666/AI-Web/actions/workflows/android.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/Sargarus666/AI-Web/android.yml?branch=main&style=for-the-badge&label=Build" alt="Build status" />
@@ -15,7 +15,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii"><strong>Скачать релиз</strong></a>
+    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii"><strong>Скачать последнюю опубликованную версию</strong></a>
     &nbsp;·&nbsp;
     <a href="https://github.com/Sargarus666/AI-Web/tree/main">Исходный код</a>
     &nbsp;·&nbsp;
@@ -63,7 +63,7 @@
 - Очистка кэша и cookies.
 - Резервное копирование и восстановление пользовательских данных.
 
-## Установка
+## Последний опубликованный релиз
 
 <div align="center">
 
@@ -75,16 +75,18 @@
 
 <br />
 
-<a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">Страница релиза и сведения о файле</a>
+<a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">Открыть страницу релиза</a>
+&nbsp;·&nbsp;
+<a href="https://github.com/Sargarus666/AI-Web/releases">Все релизы</a>
 
 </div>
 
-1. Скачайте подписанный релизный пакет по кнопке выше.
-2. Распакуйте ZIP-архив и найдите APK-файл.
+В релизе опубликован подписанный архив **AI-Web-1.2-signed.zip**. Внутри находится APK:
+
+1. Скачайте ZIP-архив по кнопке выше.
+2. Распакуйте архив и найдите APK-файл.
 3. Откройте APK на Android и подтвердите установку.
 4. Если Android запросит разрешение на установку из этого источника, разрешите его для приложения, которым открываете файл.
-
-> В Assets опубликован один подписанный ZIP-пакет — отдельного файла с расширением `.apk` на странице релиза сейчас нет. Ссылка ведёт непосредственно на этот пакет.
 
 ## Совместимость
 
@@ -105,7 +107,7 @@
 
 - **Автор:** [Sargarus666](https://github.com/Sargarus666)
 - **Репозиторий:** [Sargarus666/AI-Web](https://github.com/Sargarus666/AI-Web)
-- **Релизы:** [Все опубликованные версии](https://github.com/Sargarus666/AI-Web/releases)
+- **Релизы:** [Страница всех релизов](https://github.com/Sargarus666/AI-Web/releases)
 - **Обратная связь:** [Issues](https://github.com/Sargarus666/AI-Web/issues)
 
 ---
@@ -113,4 +115,11 @@
 ## Changelog
 
 ### 1.2
-- Опубликован подписанный релизный пакет `AI-Web-1.2-signed.zip`.
+- Добавлено управление собственными AI-сервисами: название, адрес и иконка; пользовательские сервисы доступны в отдельном разделе и настройках.
+- Переработана боковая навигация: разделы «AI-сервисы» и «Мои AI», адаптивная ширина панели.
+- Доработано контекстное меню WebView: действия для ссылок и изображений, выделение и копирование текста.
+- Улучшен менеджер загрузок: контекстные действия и передача APK системному установщику Android.
+- Добавлен ручной переключатель аппаратного GPU-слоя WebView; аппаратное ускорение остаётся режимом по умолчанию.
+- Исправлены отображение иконок, оформление пользовательских AI, системные отступы клавиатуры и прокрутка главного экрана.
+- Иконки пользовательских AI включены в резервную копию.
+- Добавлены автоматизированные проверки, UI-тесты адаптивной навигации и профиль Baseline для ускорения запуска.
