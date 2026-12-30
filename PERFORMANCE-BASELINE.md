@@ -21,7 +21,8 @@ Run the same sequence on the same physical device, Android build, WebView provid
 - Compare medians, not a single best run.
 - Keep device temperature, battery saver, refresh rate, and network conditions as consistent as possible.
 - A DNS resolution result is not a page-load or service-availability result.
-- Frame interval statistics are only meaningful when collected from a real frame callback on the target device. The aggregation helper added in this branch does not itself collect frames.
+- The diagnostics screen now runs a bounded 10-second Android Choreographer frame-callback sample. It reports app/UI frame pacing (average interval, p95, estimated callback rate, and delayed-frame counts); it is not a direct measurement of Chromium renderer FPS or GPU execution.
+- The frame probe runs only while the diagnostics dialog is open and stops when the dialog is dismissed or the activity pauses. It does not collect continuously in the background.
 - Do not infer GPU acceleration quality from the selected Android View layer alone.
 - Do not change GPU policy, V8/JIT behavior, cache strategy, or Chromium security settings until measurements identify a repeatable bottleneck.
 
@@ -34,7 +35,7 @@ Run the same sequence on the same physical device, Android build, WebView provid
 
 ## 1.7 implementation stages
 
-1. Add deterministic frame-interval aggregation and unit tests (this commit).
-2. Connect sampling to a bounded, lifecycle-aware frame collector; keep it opt-in and avoid continuous background work.
-3. Extend diagnostics with cold/warm startup and page timing samples.
-4. Build and run CI; then compare GPU ON/OFF on the physical device before changing defaults.
+1. Add deterministic frame-interval aggregation and unit tests (complete).
+2. Connect sampling to a bounded, lifecycle-aware Choreographer collector in diagnostics (complete).
+3. Extend diagnostics with repeatable cold/warm startup and page timing samples (next).
+4. Build and run CI; compare GPU ON/OFF only in a controlled environment before considering any default change.
