@@ -359,6 +359,7 @@ class MainActivity : Activity() {
                     pageLoadStartedAtMs = null
                     super.onPageFinished(view, url)
                     if (::swipeRefresh.isInitialized) swipeRefresh.isRefreshing = false
+                    captureNavigationTiming(view)
                     view.evaluateJavascript(BLOB_DOWNLOAD_SCRIPT, null)
                 }
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -472,6 +473,11 @@ class MainActivity : Activity() {
                 appendLine("Память процесса (PSS): ${pssMb} МБ")
                 appendLine("Heap приложения: ${usedHeapMb} МБ")
                 appendLine("Последняя загрузка: ${if (lastLoad >= 0) "$lastLoad мс" else "пока нет данных"}")
+                appendLine("Navigation Timing — DNS / Connect / TTFB: " +
+                    listOf("dns", "connect", "ttfb").joinToString(" / ") { formatNavigationMetric(it) })
+                appendLine("DOM Interactive / DOMContentLoaded / Load: " +
+                    listOf("dom_interactive", "dom_content_loaded", "load").joinToString(" / ") { formatNavigationMetric(it) })
+                appendLine("Размер передачи документа: ${prefs.getLong("diagnostics_nav_transfer_bytes", -1L).let { if (it < 0) "нет данных" else "$it байт" }}")
                 appendLine("Перезапуски Renderer: $rendererRestarts")
                 appendLine("События нехватки памяти: ${prefs.getInt("diagnostics_memory_pressure_events", 0)}")
                 appendLine("Очистки кэша памяти WebView: ${prefs.getInt("diagnostics_webview_cache_trims", 0)}")
@@ -558,6 +564,38 @@ class MainActivity : Activity() {
         frameProbeActive = false
         frameProbeReport = null
         frameProbeDialog = null
+    }
+
+    /**
+     * Persist numeric Navigation Timing API values locally; no page content or URLs are collected.
+     */
+    private fun captureNavigationTiming(view: WebView) {
+        view.evaluateJavascript(NAVIGATION_TIMING_SCRIPT) { raw ->
+            if (isFinishing || isDestroyed || raw.isNullOrBlank() || raw == "null") return@evaluateJavascript
+            val encoded = runCatching { org.json.JSONTokener(raw).nextValue() as? String }.getOrNull() ?: return@evaluateJavascript
+            val timing = runCatching { JSONObject(encoded) }.getOrNull() ?: return@evaluateJavascript
+            val editor = prefs.edit()
+            fun putMetric(name: String, key: String) {
+                val value = timing.optDouble(name, -1.0)
+                if (value.isFinite() && value >= 0.0) editor.putFloat("diagnostics_nav_$key", value.toFloat())
+            }
+            putMetric("dns", "dns_ms")
+            putMetric("connect", "connect_ms")
+            putMetric("ttfb", "ttfb_ms")
+            putMetric("domInteractive", "dom_interactive_ms")
+            putMetric("domContentLoaded", "dom_content_loaded_ms")
+            putMetric("load", "load_ms")
+            val transfer = timing.optDouble("transferSize", -1.0)
+            if (transfer >= 0.0 && transfer <= Long.MAX_VALUE.toDouble()) {
+                editor.putLong("diagnostics_nav_transfer_bytes", transfer.toLong())
+            }
+            editor.putLong("diagnostics_nav_timing_recorded_at", System.currentTimeMillis()).apply()
+        }
+    }
+
+    private fun formatNavigationMetric(name: String): String {
+        val value = prefs.getFloat("diagnostics_nav_${name}_ms", -1f)
+        return if (value < 0f) "—" else "${"%.0f".format(java.util.Locale.US, value)} мс"
     }
 
     private fun enableBackForwardCacheIfSupported(target: WebView) {
@@ -2087,6 +2125,22 @@ class MainActivity : Activity() {
         if (dnsWarmupExecutorDelegate.isInitialized()) dnsWarmupExecutor.shutdownNow()
         super.onDestroy()
     }
+    private val NAVIGATION_TIMING_SCRIPT = """
+        (function() {
+          var n = performance.getEntriesByType('navigation')[0];
+          if (!n) return null;
+          return JSON.stringify({
+            dns: n.domainLookupEnd - n.domainLookupStart,
+            connect: n.connectEnd - n.connectStart,
+            ttfb: n.responseStart - n.requestStart,
+            domInteractive: n.domInteractive,
+            domContentLoaded: n.domContentLoadedEventEnd,
+            load: n.loadEventEnd,
+            transferSize: n.transferSize
+          });
+        })();
+    """.trimIndent()
+
     private val BLOB_DOWNLOAD_SCRIPT = """
         (function() {
           if (window.__aiWebBlobHook) return;
