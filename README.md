@@ -73,8 +73,8 @@
 
 ### AI Web 1.2
 
-<a href="https://github.com/Sargarus666/AI-Web/releases/download/Aii/AI-Web-1.2-signed.zip">
-  <img src="https://img.shields.io/badge/Скачать-Подписанный_архив-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Скачать подписанный архив релиза" />
+<a href="https://github.com/Sargarus666/AI-Web/releases/download/Aii/AI-Web-1.2.apk">
+  <img src="https://img.shields.io/badge/Скачать-APK_1.2-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Скачать APK AI Web 1.2" />
 </a>
 
 <br />
@@ -85,12 +85,9 @@
 
 </div>
 
-В релизе опубликован подписанный архив **AI-Web-1.2-signed.zip**. Внутри находится APK:
+В релизе доступен готовый **подписанный APK-файл**. Скачайте его по кнопке выше и откройте на Android для установки. Распаковывать архив не требуется.
 
-1. Скачайте ZIP-архив по кнопке выше.
-2. Распакуйте архив и найдите APK-файл.
-3. Откройте APK на Android и подтвердите установку.
-4. Если Android запросит разрешение на установку из этого источника, разрешите его для приложения, которым открываете файл.
+Если Android запросит разрешение на установку приложений из этого источника, разрешите его для браузера или файлового менеджера, через который открываете APK.
 
 ## Совместимость
 
