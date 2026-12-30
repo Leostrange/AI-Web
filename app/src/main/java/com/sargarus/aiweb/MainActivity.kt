@@ -122,6 +122,9 @@ class MainActivity : Activity() {
     private var trackingEdgeSwipe = false
     @Volatile private var currentPageUrl: String? = null
     private var pageLoadStartedAtMs: Long? = null
+    private var launchStartedElapsedMs = 0L
+    private var startupDrawRecorded = false
+    private var hasResumedBefore = false
     private var frameProbeActive = false
     private var frameProbeStartNanos = 0L
     private var frameProbeLastNanos = 0L
@@ -187,6 +190,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         pendingSavedState = savedInstanceState
+        launchStartedElapsedMs = android.os.SystemClock.elapsedRealtime()
         showStartupScreen()
         startWebViewInitialization()
     }
@@ -438,6 +442,19 @@ class MainActivity : Activity() {
         drawer.translationX = -drawerWidthPx.toFloat()
         drawer.isClickable = true
         drawer.isFocusable = true
+        root.viewTreeObserver.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (root.viewTreeObserver.isAlive) root.viewTreeObserver.removeOnPreDrawListener(this)
+                if (!startupDrawRecorded && launchStartedElapsedMs > 0L) {
+                    startupDrawRecorded = true
+                    prefs.edit().putLong(
+                        "diagnostics_cold_start_ready_ms",
+                        (android.os.SystemClock.elapsedRealtime() - launchStartedElapsedMs).coerceAtLeast(0L)
+                    ).putLong("diagnostics_cold_start_recorded_at", System.currentTimeMillis()).apply()
+                }
+                return true
+            }
+        })
         setContentView(root)
     }
 
@@ -472,6 +489,8 @@ class MainActivity : Activity() {
                 appendLine("BackForwardCache: ${if (bfcacheSupported) "поддерживается" else "не поддерживается"}")
                 appendLine("Память процесса (PSS): ${pssMb} МБ")
                 appendLine("Heap приложения: ${usedHeapMb} МБ")
+                appendLine("Запуск до первого кадра: ${prefs.getLong("diagnostics_cold_start_ready_ms", -1L).let { if (it < 0) "нет данных" else "$it мс" }}")
+                appendLine("Возврат из фона до кадра: ${prefs.getLong("diagnostics_warm_resume_ms", -1L).let { if (it < 0) "нет данных" else "$it мс" }}")
                 appendLine("Последняя загрузка: ${if (lastLoad >= 0) "$lastLoad мс" else "пока нет данных"}")
                 appendLine("Navigation Timing — DNS / Connect / TTFB: " +
                     listOf("dns", "connect", "ttfb").joinToString(" / ") { formatNavigationMetric(it) })
@@ -2105,6 +2124,16 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::webView.isInitialized) webView.onResume()
+        if (hasResumedBefore && ::root.isInitialized) {
+            val resumeStartedAt = android.os.SystemClock.elapsedRealtime()
+            root.postOnAnimation {
+                prefs.edit().putLong(
+                    "diagnostics_warm_resume_ms",
+                    (android.os.SystemClock.elapsedRealtime() - resumeStartedAt).coerceAtLeast(0L)
+                ).putLong("diagnostics_warm_resume_recorded_at", System.currentTimeMillis()).apply()
+            }
+        }
+        hasResumedBefore = true
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
