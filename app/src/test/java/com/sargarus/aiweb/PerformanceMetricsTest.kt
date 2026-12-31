@@ -20,18 +20,41 @@ class PerformanceMetricsTest {
         assertEquals(16.0, result.averageFrameMs, 0.001)
         assertEquals(16.0, result.p95FrameMs, 0.001)
         assertEquals(62.5, result.estimatedFps, 0.01)
+        assertEquals(60f, result.refreshRateHz)
+        assertEquals(16.6667, result.frameBudgetMs, 0.001)
         assertEquals(0, result.overBudgetFrames)
         assertEquals(0, result.severeJankFrames)
     }
 
     @Test
-    fun countsDroppedAndSeverelyDelayedFrames() {
+    fun appliesNinetyHertzFrameBudget() {
         val result = PerformanceMetrics.summarizeFrameIntervals(
-            listOf(16_000_000L, 20_000_000L, 40_000_000L, 50_000_000L)
+            listOf(11_111_111L, 11_111_112L, 22_222_223L), 90f
         )!!
 
-        assertEquals(3, result.overBudgetFrames)
-        assertEquals(2, result.severeJankFrames)
-        assertEquals(40.0, result.p95FrameMs, 0.001)
+        assertEquals(90f, result.refreshRateHz)
+        assertEquals(11.1111, result.frameBudgetMs, 0.001)
+        assertEquals(2, result.overBudgetFrames)
+        assertEquals(1, result.severeJankFrames)
+    }
+
+    @Test
+    fun appliesOneHundredTwentyHertzFrameBudget() {
+        val result = PerformanceMetrics.summarizeFrameIntervals(
+            listOf(8_333_333L, 8_333_334L, 16_666_667L), 120f
+        )!!
+
+        assertEquals(120f, result.refreshRateHz)
+        assertEquals(8.3333, result.frameBudgetMs, 0.001)
+        assertEquals(2, result.overBudgetFrames)
+        assertEquals(1, result.severeJankFrames)
+    }
+
+    @Test
+    fun fallsBackToSixtyHertzForInvalidDisplayRefreshRates() {
+        val result = PerformanceMetrics.summarizeFrameIntervals(listOf(16_000_000L), Float.NaN)!!
+
+        assertEquals(60f, result.refreshRateHz)
+        assertEquals(0, result.overBudgetFrames)
     }
 }
