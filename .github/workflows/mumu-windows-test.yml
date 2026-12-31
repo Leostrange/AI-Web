@@ -1,0 +1,99 @@
+name: MuMu Windows emulator screenshot test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - docs/github-home-refresh
+    paths:
+      - .github/workflows/mumu-windows-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  mumu:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Inspect Windows virtualization support
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          "=== OS ===" | Tee-Object artifacts/diagnostics.txt
+          Get-ComputerInfo | Select-Object WindowsProductName,WindowsVersion,OsBuildNumber,CsNumberOfLogicalProcessors,CsTotalPhysicalMemory | Format-List | Out-String | Tee-Object artifacts/diagnostics.txt -Append
+          "=== CPU virtualization ===" | Tee-Object artifacts/diagnostics.txt -Append
+          Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors,VirtualizationFirmwareEnabled,VMMonitorModeExtensions,SecondLevelAddressTranslationExtensions | Format-List | Out-String | Tee-Object artifacts/diagnostics.txt -Append
+          "=== Hyper-V requirements ===" | Tee-Object artifacts/diagnostics.txt -Append
+          systeminfo.exe | Select-String -Pattern 'Hyper-V Requirements|VM Monitor Mode Extensions|Virtualization Enabled In Firmware|Second Level Address Translation|Data Execution Prevention' | Out-String | Tee-Object artifacts/diagnostics.txt -Append
+          "=== GPU ===" | Tee-Object artifacts/diagnostics.txt -Append
+          Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion,AdapterRAM | Format-List | Out-String | Tee-Object artifacts/diagnostics.txt -Append
+          "=== Disk / RAM ===" | Tee-Object artifacts/diagnostics.txt -Append
+          Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize,FreePhysicalMemory | Format-List | Out-String | Tee-Object artifacts/diagnostics.txt -Append
+
+      - name: Download official MuMuPlayer installer
+        shell: pwsh
+        run: |
+          $url = 'https://api.mumuplayer.com/api/dl/win?channel=gw-win-download'
+          Invoke-WebRequest -Uri $url -OutFile "$PWD\MuMuSetup.exe" -MaximumRedirection 10
+          $f = Get-Item "$PWD\MuMuSetup.exe"
+          if ($f.Length -lt 1000000) { throw "MuMu installer download looks incomplete: $($f.Length) bytes" }
+          $sig = Get-AuthenticodeSignature $f.FullName
+          "Installer: $($f.Name), size=$($f.Length), signature=$($sig.Status), signer=$($sig.SignerCertificate.Subject)" | Tee-Object artifacts/installer.txt
+          if ($sig.Status -ne 'Valid') { throw "MuMu installer signature is not valid" }
+
+      - name: Install MuMuPlayer
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $p = Start-Process -FilePath "$PWD\MuMuSetup.exe" -ArgumentList '/silent=1','/auto_start=false','/auto_run=false' -PassThru -Wait
+          "Installer exit code: $($p.ExitCode)" | Tee-Object artifacts/install.txt
+          Start-Sleep -Seconds 30
+          Get-ChildItem 'C:\Program Files','C:\Program Files (x86)' -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match 'Nemu|MuMu' } |
+            Select-Object FullName | Format-Table -AutoSize | Out-String | Tee-Object artifacts/install.txt -Append
+          Get-Service | Where-Object { $_.Name -match 'Nemu|MuMu|VBox' -or $_.DisplayName -match 'MuMu|Nemu' } |
+            Select-Object Name,Status,StartType,DisplayName | Format-Table -AutoSize | Out-String | Tee-Object artifacts/install.txt -Append
+
+      - name: Try to start MuMu and install AI Web 1.2
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $adb = 'C:\Program Files (x86)\Nemu\vmonitor\bin\adb_server.exe'
+          $launcherCandidates = @(
+            'C:\Program Files (x86)\Nemu\先れ\NemuPlayer.exe',
+            'C:\Program Files (x86)\Nemu\NemuPlayer.exe',
+            'C:\Program Files\Nemu\NemuPlayer.exe',
+            'C:\Program Files (x86)\Nemu\NemuPlayer.exe'
+          )
+          $launcher = $launcherCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $launcher) {
+            $launcher = Get-ChildItem 'C:\Program Files (x86)\Nemu','C:\Program Files\Nemu' -Filter '*.exe' -Recurse -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -match 'NemuPlayer|MuMu' } | Select-Object -First 1 -ExpandProperty FullName
+          }
+          "Launcher: $launcher" | Tee-Object artifacts/emulator.txt
+          if ($launcher) {
+            Start-Process -FilePath $launcher
+            Start-Sleep -Seconds 120
+          }
+          if (Test-Path $adb) {
+            & $adb kill-server 2>&1 | Tee-Object artifacts/emulator.txt -Append
+            & $adb connect 127.0.0.1:7555 2>&1 | Tee-Object artifacts/emulator.txt -Append
+            & $adb devices -l 2>&1 | Tee-Object artifacts/emulator.txt -Append
+            Invoke-WebRequest -Uri 'https://github.com/Sargarus666/AI-Web/releases/download/Aii/AI-Web-1.2.apk' -OutFile "$PWD\AI-Web-1.2.apk"
+            & $adb connect 127.0.0.1:7555
+            & $adb install -r "$PWD\AI-Web-1.2.apk" 2>&1 | Tee-Object artifacts/emulator.txt -Append
+            & $adb shell monkey -p com.omgithub.aiweb 1 2>&1 | Tee-Object artifacts/emulator.txt -Append
+            Start-Sleep -Seconds 20
+            & $adb exec-out screencap -p > artifacts/home.png
+          } else {
+            'MuMu ADB binary was not found; emulator installation or setup failed.' | Tee-Object artifacts/emulator.txt -Append
+          }
+
+      - name: Upload diagnostics and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mumu-windows-test
+          path: artifacts/
+          if-no-files-found: warn
