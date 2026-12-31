@@ -54,22 +54,22 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: gradle --no-daemon :app:generateBaselineProfile :baselineprofile:connectedDebugAndroidTest
-      - name: Build signed release APK
+      - name: Build signed experimental APK
         env:
           AIWEB_KEYSTORE_PASSWORD: ${{ secrets.AIWEB_KEYSTORE_PASSWORD }}
           AIWEB_KEY_PASSWORD: ${{ secrets.AIWEB_KEY_PASSWORD }}
           AIWEB_KEY_ALIAS: ${{ secrets.AIWEB_KEY_ALIAS }}
         run: gradle --no-daemon assembleRelease
-      - name: Verify APK signature
+      - name: Verify APK signature and mark test artifact
         run: |
           APK=app/build/outputs/apk/release/app-release.apk
           test -f "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          cp "$APK" AI-Web-1.8.apk
-      - name: Upload signed APK
+          cp "$APK" AI-Web-1.8-test.apk
+      - name: Upload signed test APK
         uses: actions/upload-artifact@v4
         with:
-          name: AI-Web-1.8-signed
-          path: AI-Web-1.8.apk
+          name: AI-Web-1.8-test-signed
+          path: AI-Web-1.8-test.apk
           if-no-files-found: error
           retention-days: 30
