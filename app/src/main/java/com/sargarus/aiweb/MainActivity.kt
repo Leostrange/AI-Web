@@ -560,12 +560,15 @@ class MainActivity : Activity() {
 
     private fun finishFramePacingProbe() {
         frameProbeActive = false
-        val summary = PerformanceMetrics.summarizeFrameIntervals(frameProbeIntervalsNanos)
+        val refreshRateHz = runCatching { windowManager.defaultDisplay.refreshRate }.getOrDefault(60f)
+        val summary = PerformanceMetrics.summarizeFrameIntervals(frameProbeIntervalsNanos, refreshRateHz)
         val message = if (summary == null) {
             "Кадры интерфейса: недостаточно данных."
         } else {
             prefs.edit()
                 .putInt("diagnostics_frame_samples", summary.sampleCount)
+                .putFloat("diagnostics_frame_refresh_rate_hz", summary.refreshRateHz)
+                .putFloat("diagnostics_frame_budget_ms", summary.frameBudgetMs.toFloat())
                 .putFloat("diagnostics_frame_avg_ms", summary.averageFrameMs.toFloat())
                 .putFloat("diagnostics_frame_p95_ms", summary.p95FrameMs.toFloat())
                 .putFloat("diagnostics_frame_fps", summary.estimatedFps.toFloat())
@@ -578,8 +581,9 @@ class MainActivity : Activity() {
                 appendLine("Средний интервал: ${"%.2f".format(java.util.Locale.US, summary.averageFrameMs)} мс")
                 appendLine("95-й перцентиль: ${"%.2f".format(java.util.Locale.US, summary.p95FrameMs)} мс")
                 appendLine("Оценка частоты: ${"%.1f".format(java.util.Locale.US, summary.estimatedFps)} FPS")
-                appendLine("Интервалы >16,67 мс: ${summary.overBudgetFrames}")
-                append("Интервалы >33,33 мс: ${summary.severeJankFrames}")
+                appendLine("Частота экрана: ${"%.0f".format(java.util.Locale.US, summary.refreshRateHz)} Гц")
+                appendLine("Интервалы >${"%.2f".format(java.util.Locale.US, summary.frameBudgetMs)} мс (бюджет кадра): ${summary.overBudgetFrames}")
+                append("Интервалы >${"%.2f".format(java.util.Locale.US, summary.frameBudgetMs * 2.0)} мс (двойной бюджет): ${summary.severeJankFrames}")
             }
         }
         if (frameProbeDialog?.isShowing == true) frameProbeReport?.append("\n\n$message")
