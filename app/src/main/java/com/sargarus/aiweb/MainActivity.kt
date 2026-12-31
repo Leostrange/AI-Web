@@ -415,6 +415,7 @@ class MainActivity : Activity() {
                     view: WebView,
                     renderer: android.webkit.WebViewRenderProcess?
                 ) {
+                    if (view !== webView) return
                     if (rendererResponsivenessTracker.onUnresponsive()) {
                         prefs.edit()
                             .putInt(
@@ -430,6 +431,7 @@ class MainActivity : Activity() {
                     view: WebView,
                     renderer: android.webkit.WebViewRenderProcess?
                 ) {
+                    if (view !== webView) return
                     if (rendererResponsivenessTracker.onResponsive()) {
                         prefs.edit()
                             .putInt(
@@ -684,7 +686,13 @@ class MainActivity : Activity() {
      * A terminated WebView instance is never reused.
      */
     private fun recoverFromRendererTermination(terminatedView: WebView) {
-        prefs.edit().putInt("diagnostics_renderer_restarts", prefs.getInt("diagnostics_renderer_restarts", 0) + 1).apply()
+        // A terminated renderer cannot deliver the matching responsive callback.
+        // Reset the tracker and ignore any late callbacks from the replaced WebView.
+        rendererResponsivenessTracker.reset()
+        prefs.edit()
+            .putInt("diagnostics_renderer_restarts", prefs.getInt("diagnostics_renderer_restarts", 0) + 1)
+            .putBoolean("diagnostics_renderer_currently_unresponsive", false)
+            .apply()
         val restoreUrl = currentPageUrl ?: terminatedView.url
         val returnToHome = homeScreen?.visibility == View.VISIBLE || restoreUrl.isNullOrBlank()
         (terminatedView.parent as? ViewGroup)?.removeView(terminatedView)
