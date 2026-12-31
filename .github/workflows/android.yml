@@ -1,7 +1,7 @@
 name: Build Android APK
 on:
   push:
-    branches: [main, 'audit/**', 'release/**', 'perf/**', 'compat/**']
+    branches: [main, 'audit/**', 'release/**', 'perf/**', 'compat/**', 'dev/**']
   pull_request:
     branches: [main, 'release/**']
   workflow_dispatch:
@@ -65,11 +65,11 @@ jobs:
           APK=app/build/outputs/apk/release/app-release.apk
           test -f "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
-          cp "$APK" AI-Web-1.7.apk
+          cp "$APK" AI-Web-1.8.apk
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: AI-Web-1.7-signed
+          name: AI-Web-1.8-signed
           path: AI-Web-1.7.apk
           if-no-files-found: error
           retention-days: 30
