@@ -1,0 +1,69 @@
+name: Android emulator screenshots (KVM)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - docs/github-home-refresh
+    paths:
+      - .github/workflows/android-emulator-screenshots.yml
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check KVM
+        run: |
+          test -e /dev/kvm
+          ls -l /dev/kvm
+          lscpu | grep -E 'Virtualization|CPU\(s\)' || true
+
+      - name: Download AI Web 1.2
+        run: |
+          mkdir -p artifacts
+          curl -fL --retry 3 'https://github.com/Sargarus666/AI-Web/releases/download/Aii/AI-Web-1.2.apk' -o AI-Web-1.2.apk
+          test -s AI-Web-1.2.apk
+
+      - name: Boot Android emulator and capture screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            adb install -r AI-Web-1.2.apk
+            adb shell am force-stop com.sargarus.aiweb
+            adb shell monkey -p com.sargarus.aiweb -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb shell uiautomator dump /sdcard/home.xml
+            adb pull /sdcard/home.xml artifacts/home.xml
+            adb exec-out screencap -p > artifacts/home.png
+            # Open the app navigation drawer using Android's accessibility tree.
+            adb shell input tap 28 56
+            sleep 2
+            adb shell uiautomator dump /sdcard/navigation.xml
+            adb pull /sdcard/navigation.xml artifacts/navigation.xml
+            adb exec-out screencap -p > artifacts/navigation.png
+            # Tap Settings when exposed by the drawer.
+            adb shell input tap 95 520
+            sleep 3
+            adb shell uiautomator dump /sdcard/settings.xml
+            adb pull /sdcard/settings.xml artifacts/settings.xml
+            adb exec-out screencap -p > artifacts/settings.png
+            adb shell dumpsys activity activities > artifacts/activities.txt
+            adb logcat -d -t 2500 > artifacts/logcat.txt
+
+      - name: Upload screenshots and UI diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-web-1.2-android-screenshots
+          path: artifacts/
+          if-no-files-found: warn
