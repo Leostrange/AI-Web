@@ -26,6 +26,16 @@ class RendererResponsivenessTrackerTest {
     }
 
     @Test
+    fun allowsANewEpisodeAfterRendererTerminationReset() {
+        val tracker = RendererResponsivenessTracker()
+
+        assertTrue(tracker.onUnresponsive())
+        tracker.reset()
+        assertFalse(tracker.isUnresponsive)
+        assertTrue(tracker.onUnresponsive())
+    }
+
+    @Test
     fun allowsASecondEpisodeAfterRecovery() {
         val tracker = RendererResponsivenessTracker()
 
