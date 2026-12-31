@@ -66,8 +66,17 @@ import kotlin.math.min
  */
 private const val MAX_BLOB_BASE64_CHARS = 32_000_000
 
-internal fun shouldClearWebViewMemoryCache(trimLevel: Int): Boolean =
-    trimLevel >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+internal fun shouldClearWebViewMemoryCache(trimLevel: Int): Boolean = when (trimLevel) {
+    // RUNNING_CRITICAL is genuine pressure while the app is visible.
+    android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL,
+    // These legacy levels indicate the process is in the background under pressure.
+    android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND,
+    android.content.ComponentCallbacks2.TRIM_MEMORY_MODERATE,
+    android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE -> true
+    // UI_HIDDEN is only a lifecycle notification, not memory pressure.
+    // RUNNING_LOW / RUNNING_MODERATE are intentionally non-destructive.
+    else -> false
+}
 
 private class EdgeOnlySwipeRefreshLayout(
     context: Context,
