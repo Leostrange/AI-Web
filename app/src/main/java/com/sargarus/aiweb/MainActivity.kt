@@ -41,6 +41,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebViewRenderProcessClient
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import androidx.webkit.WebSettingsCompat
@@ -115,6 +116,7 @@ class MainActivity : Activity() {
     private lateinit var scrim: View
     private lateinit var drawer: LinearLayout
     private val prefs by lazy { getSharedPreferences("aiweb", MODE_PRIVATE) }
+    private val rendererResponsivenessTracker = RendererResponsivenessTracker()
     private val homeUrl = "https://chatgpt.com/"
     private val googleAiModeUrl = "https://www.google.com/ai"
     private val bookmarksKey = "browser_bookmarks"
@@ -404,6 +406,43 @@ class MainActivity : Activity() {
                     else android.webkit.WebSettings.FORCE_DARK_OFF
             }
         }
+        // Observe renderer stalls on Android 10+ without killing the renderer.
+        // WebView may report the same unresponsive episode repeatedly; the tracker
+        // counts only state transitions and never changes renderer policy.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            webView.setWebViewRenderProcessClient(object : WebViewRenderProcessClient() {
+                override fun onRenderProcessUnresponsive(
+                    view: WebView,
+                    renderer: android.webkit.WebViewRenderProcess?
+                ) {
+                    if (rendererResponsivenessTracker.onUnresponsive()) {
+                        prefs.edit()
+                            .putInt(
+                                "diagnostics_renderer_unresponsive_count",
+                                prefs.getInt("diagnostics_renderer_unresponsive_count", 0) + 1
+                            )
+                            .putBoolean("diagnostics_renderer_currently_unresponsive", true)
+                            .apply()
+                    }
+                }
+
+                override fun onRenderProcessResponsive(
+                    view: WebView,
+                    renderer: android.webkit.WebViewRenderProcess?
+                ) {
+                    if (rendererResponsivenessTracker.onResponsive()) {
+                        prefs.edit()
+                            .putInt(
+                                "diagnostics_renderer_recovered_count",
+                                prefs.getInt("diagnostics_renderer_recovered_count", 0) + 1
+                            )
+                            .putBoolean("diagnostics_renderer_currently_unresponsive", false)
+                            .apply()
+                    }
+                }
+            })
+        }
+
         // Open the custom menu only for links and images. For ordinary text,
         // return false so Android WebView keeps its native text-selection flow.
         webView.setOnLongClickListener {
@@ -507,6 +546,8 @@ class MainActivity : Activity() {
                     listOf("dom_interactive", "dom_content_loaded", "load").joinToString(" / ") { formatNavigationMetric(it) })
                 appendLine("Размер передачи документа: ${prefs.getLong("diagnostics_nav_transfer_bytes", -1L).let { if (it < 0) "нет данных" else "$it байт" }}")
                 appendLine("Перезапуски Renderer: $rendererRestarts")
+                appendLine("Зависания Renderer: ${prefs.getInt("diagnostics_renderer_unresponsive_count", 0)}; восстановлено: ${prefs.getInt("diagnostics_renderer_recovered_count", 0)}")
+                appendLine("Состояние Renderer: ${if (prefs.getBoolean("diagnostics_renderer_currently_unresponsive", false)) "не отвечает" else "отвечает / нет данных"}")
                 appendLine("События нехватки памяти: ${prefs.getInt("diagnostics_memory_pressure_events", 0)}")
                 appendLine("Очистки кэша памяти WebView: ${prefs.getInt("diagnostics_webview_cache_trims", 0)}")
                 appendLine("Последний уровень trim: ${prefs.getInt("diagnostics_last_memory_trim_level", -1).let { if (it < 0) "нет данных" else it.toString() }}")
