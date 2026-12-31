@@ -20,4 +20,9 @@ internal class RendererResponsivenessTracker {
         isUnresponsive = false
         return true
     }
+
+    /** A terminated renderer cannot send a matching responsive callback. */
+    fun reset() {
+        isUnresponsive = false
+    }
 }
