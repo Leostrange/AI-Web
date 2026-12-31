@@ -3,7 +3,6 @@ on:
   push:
     branches: [docs/github-home-refresh]
     paths:
-      - '.github/workflows/readme-screenshots.yml'
       - 'README.md'
   workflow_dispatch:
 permissions:
@@ -29,9 +28,11 @@ jobs:
       - name: Capture screens on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_6
+          api-level: 30
+          arch: x86
+          profile: pixel_2
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
             adb install /tmp/aiweb-shots/AI-Web-1.2.apk
