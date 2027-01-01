@@ -2,13 +2,13 @@
 
   <img src="app/src/main/res/drawable-nodpi/ic_aiweb_launcher.webp" alt="AI Web" width="116" />
 
-  <h1>AI Web 1.3</h1>
+  <h1>AI Web</h1>
   <p><strong>Четыре популярных ИИ-сервиса и ваши собственные ИИ-сайты — в одном Android-приложении.</strong></p>
   <p>Лёгкий встроенный браузер · AMOLED-интерфейс · быстрый доступ к ИИ</p>
 
   <p>
-    <a href="https://github.com/Sargarus666/AI-Web/releases">
-      <img src="https://img.shields.io/badge/Релиз-1.3-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="AI Web 1.3" />
+    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">
+      <img src="https://img.shields.io/badge/Релиз-1.2-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Последний опубликованный релиз 1.2" />
     </a>
     <a href="https://github.com/Sargarus666/AI-Web/actions/workflows/android.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/Sargarus666/AI-Web/android.yml?branch=main&style=for-the-badge&label=Сборка&logo=githubactions&logoColor=white" alt="Статус сборки" />
@@ -17,7 +17,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Sargarus666/AI-Web/releases"><strong>⬇ Скачать APK</strong></a>
+    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii"><strong>⬇ Скачать APK</strong></a>
     &nbsp;·&nbsp;
     <a href="https://github.com/Sargarus666/AI-Web/releases">Все версии</a>
     &nbsp;·&nbsp;
@@ -30,9 +30,9 @@
 
 ---
 
-## Что такое AI Web 1.3
+## Что такое AI Web
 
-**AI Web 1.3** — компактная Android-оболочка для веб-версий популярных ИИ-сервисов. Вместо нескольких отдельных приложений или вкладок браузера — единое пространство с общей навигацией, избранным, загрузками и настройками.
+**AI Web** — компактная Android-оболочка для веб-версий популярных ИИ-сервисов. Вместо нескольких отдельных приложений или вкладок браузера — единое пространство с общей навигацией, избранным, загрузками и настройками.
 
 Приложение использует системный **Android WebView**. Собственная языковая модель не встроена: авторизация, функции и доступность определяются самими сервисами.
 
@@ -97,13 +97,13 @@
 
 <div align="center">
 
-### Последняя версия — AI Web 1.3
+### Последняя опубликованная версия — AI Web 1.2
 
-<a href="https://github.com/Sargarus666/AI-Web/releases">
-  <img src="https://img.shields.io/badge/СКАЧАТЬ-AI_Web_1.3-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Скачать AI Web 1.3 APK" />
+<a href="https://github.com/Sargarus666/AI-Web/releases/download/Aii/AI-Web-1.2.apk">
+  <img src="https://img.shields.io/badge/СКАЧАТЬ- AI_Web_1.2_APK-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Скачать AI Web 1.2 APK" />
 </a>
 
-<p><a href="https://github.com/Sargarus666/AI-Web/releases">Открыть страницу релизов</a></p>
+<p><a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">Открыть страницу релиза</a></p>
 
 </div>
 
@@ -136,11 +136,6 @@ Kotlin · Android SDK · Android System WebView · AndroidX WebKit · Gradle · 
 
 <details>
 <summary><strong>История изменений</strong></summary>
-
-### 1.3 — Улучшения стабильности WebView
-- Добавлена диагностика Chromium Renderer и восстановление WebView после его завершения.
-- Добавлены показатели навигации и диагностика производительности.
-- В настройках рядом с номером версии добавлена кнопка GitHub.
 
 ### 1.2 — Свои ИИ-сервисы и улучшения браузера
 - Добавлено управление собственными ИИ-сервисами: название, адрес и иконка.
