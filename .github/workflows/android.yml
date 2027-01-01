@@ -56,7 +56,7 @@ jobs:
           script: gradle --no-daemon :app:generateBaselineProfile :baselineprofile:connectedDebugAndroidTest
       - name: Determine APK artifact name
         run: |
-          VERSION_NAME=$(sed -n 's/.*versionName = "\\([^"]*\\)".*/\\1/p' app/build.gradle.kts | head -n 1)
+          VERSION_NAME=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -n 1 | cut -d '"' -f 2)
           test -n "$VERSION_NAME"
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "APK_NAME=AI-Web-$VERSION_NAME.apk" >> "$GITHUB_ENV"
