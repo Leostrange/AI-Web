@@ -316,6 +316,10 @@ class MainActivity : Activity() {
             settings.allowFileAccess = false
             settings.allowContentAccess = true
             settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            // Keep Chromium Safe Browsing explicitly enabled on supported Android versions.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                settings.safeBrowsingEnabled = true
+            }
             enableBackForwardCacheIfSupported(this)
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
@@ -342,6 +346,11 @@ class MainActivity : Activity() {
                     val popup = WebView(this@MainActivity)
                     popup.settings.javaScriptEnabled = true
                     popup.settings.domStorageEnabled = true
+                    popup.settings.allowFileAccess = false
+                    popup.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        popup.settings.safeBrowsingEnabled = true
+                    }
                     popup.webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(v: WebView, request: WebResourceRequest): Boolean {
                             val target = request.url
