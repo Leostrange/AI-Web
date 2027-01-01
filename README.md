@@ -6,8 +6,8 @@
   <p>Единый интерфейс, встроенный браузер и удобная настройка собственных ИИ-сервисов.</p>
 
   <p>
-    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">
-      <img src="https://img.shields.io/badge/Подготовлена_версия-1.3-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Подготовлена версия AI Web 1.3" />
+    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/1.3">
+      <img src="https://img.shields.io/badge/Последний_релиз-1.3-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Последний релиз AI Web 1.3" />
     </a>
     <a href="https://github.com/Sargarus666/AI-Web/actions/workflows/android.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/Sargarus666/AI-Web/android.yml.svg?branch=main&style=for-the-badge&label=%D0%A1%D0%B1%D0%BE%D1%80%D0%BA%D0%B0&logo=githubactions&logoColor=white" alt="Статус сборки" />
@@ -19,7 +19,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii"><strong>Скачать последнюю версию</strong></a>
+    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/1.3"><strong>Скачать последнюю версию</strong></a>
     &nbsp;·&nbsp;
     <a href="https://github.com/Sargarus666/AI-Web/tree/main">Исходный код</a>
     &nbsp;·&nbsp;
@@ -71,15 +71,15 @@
 
 <div align="center">
 
-### AI Web 1.2
+### AI Web 1.3
 
-<a href="https://github.com/Sargarus666/AI-Web/releases/download/Aii/AI-Web-1.2.apk">
-  <img src="https://img.shields.io/badge/Скачать-APK_1.2-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Скачать APK AI Web 1.2" />
+<a href="https://github.com/Sargarus666/AI-Web/releases/download/1.3/AI-Web-1.3.apk">
+  <img src="https://img.shields.io/badge/Скачать-APK_1.3-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Скачать APK AI Web 1.3" />
 </a>
 
 <br />
 
-<a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">Страница релиза</a>
+<a href="https://github.com/Sargarus666/AI-Web/releases/tag/1.3">Страница релиза</a>
 &nbsp;·&nbsp;
 <a href="https://github.com/Sargarus666/AI-Web/releases">Все версии</a>
 
@@ -132,7 +132,7 @@
 </details>
 
 <details>
-<summary><strong>1.2</strong> — Свои ИИ-сервисы и улучшения браузера (последний опубликованный релиз)</summary>
+<summary><strong>1.2</strong> — Свои ИИ-сервисы и улучшения браузера</summary>
 
 - Добавлено управление собственными ИИ-сервисами: название, адрес и иконка; пользовательские сервисы доступны в отдельном разделе и настройках.
 - Переработана боковая навигация: разделы «ИИ-сервисы» и «Мои ИИ», адаптивная ширина панели.
