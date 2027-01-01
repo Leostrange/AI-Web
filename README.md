@@ -2,14 +2,12 @@
 
   <img src="app/src/main/res/drawable-nodpi/ic_aiweb_launcher.webp" alt="AI Web" width="116" />
 
-  <h1>AI Web</h1>
-  <p><strong>Четыре популярных ИИ-сервиса и ваши собственные ИИ-сайты — в одном Android-приложении.</strong></p>
-  <p>Лёгкий встроенный браузер · AMOLED-интерфейс · быстрый доступ к ИИ</p>
+  <h1>AI Web 1.3</h1>
+  <p><strong>ChatGPT, Google AI, DeepSeek и Grok — в одном Android-приложении.</strong></p>
+  <p>Лёгкий встроенный браузер · AMOLED-интерфейс · собственные ИИ-сервисы</p>
 
   <p>
-    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">
-      <img src="https://img.shields.io/badge/Релиз-1.2-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Последний опубликованный релиз 1.2" />
-    </a>
+    <img src="https://img.shields.io/badge/Версия-1.3-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="AI Web 1.3" />
     <a href="https://github.com/Sargarus666/AI-Web/actions/workflows/android.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/Sargarus666/AI-Web/android.yml?branch=main&style=for-the-badge&label=Сборка&logo=githubactions&logoColor=white" alt="Статус сборки" />
     </a>
@@ -17,9 +15,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii"><strong>⬇ Скачать APK</strong></a>
-    &nbsp;·&nbsp;
-    <a href="https://github.com/Sargarus666/AI-Web/releases">Все версии</a>
+    <a href="https://github.com/Sargarus666/AI-Web/releases"><strong>Скачать APK / все версии</strong></a>
     &nbsp;·&nbsp;
     <a href="https://4pda.to/forum/index.php?showtopic=1077922&amp;view=findpost&amp;p=146645057">Обсуждение на 4PDA</a>
     &nbsp;·&nbsp;
@@ -30,21 +26,21 @@
 
 ---
 
-## Что такое AI Web
+## О приложении
 
-**AI Web** — компактная Android-оболочка для веб-версий популярных ИИ-сервисов. Вместо нескольких отдельных приложений или вкладок браузера — единое пространство с общей навигацией, избранным, загрузками и настройками.
+**AI Web 1.3** объединяет веб-версии популярных ИИ-сервисов в одном лёгком Android-приложении. Переключайтесь между сервисами, добавляйте собственные ИИ-сайты и пользуйтесь встроенным браузером, избранным и загрузками.
 
-Приложение использует системный **Android WebView**. Собственная языковая модель не встроена: авторизация, функции и доступность определяются самими сервисами.
+Приложение использует системный **Android WebView**. Собственная языковая модель не встроена: авторизация, функции и доступность каждого сервиса определяются его владельцем.
 
 ## ИИ-сервисы
 
-| Сервис | Что доступно |
+| Сервис | Доступ |
 |:--|:--|
-| **ChatGPT** | Веб-версия ChatGPT |
-| **Google AI** | Режим ИИ в Google Поиске |
-| **DeepSeek** | Веб-версия DeepSeek |
-| **Grok** | Веб-версия Grok |
-| **Свои ИИ-сайты** | Добавление собственных адресов и значков |
+| ChatGPT | Встроенный |
+| Google AI | Режим ИИ в Google Поиске |
+| DeepSeek | Встроенный |
+| Grok | Встроенный |
+| Другие ИИ-сайты | Можно добавить самостоятельно |
 
 ## Возможности
 
@@ -57,13 +53,13 @@
         <li>Светлая тема и Monet</li>
         <li>Настраиваемый цвет акцента</li>
         <li>Монохромные значки сервисов</li>
-        <li>Боковая навигация и избранное</li>
+        <li>Собственные ИИ-сервисы и избранное</li>
       </ul>
     </td>
     <td width="50%" valign="top">
       <h3>🌐 Браузер</h3>
       <ul>
-        <li>Сайты открываются внутри приложения</li>
+        <li>Открытие сайтов внутри приложения</li>
         <li>Сохранение авторизации средствами WebView</li>
         <li>Обновление страницы жестом</li>
         <li>Действия для ссылок и изображений</li>
@@ -82,60 +78,67 @@
       </ul>
     </td>
     <td width="50%" valign="top">
-      <h3>⚙️ Настройки</h3>
+      <h3>⚙️ Диагностика и настройки</h3>
       <ul>
-        <li>Управление аппаратным GPU-слоем WebView</li>
-        <li>DNS-подготовка</li>
-        <li>Очистка кэша и cookies</li>
+        <li>Диагностика Android WebView и Chromium Renderer</li>
+        <li>Восстановление WebView после завершения Renderer</li>
+        <li>Контроль очистки оперативного кэша при давлении памяти</li>
+        <li>Ручное управление GPU-слоем и DNS-подготовка</li>
         <li>Резервное копирование пользовательских данных</li>
       </ul>
     </td>
   </tr>
 </table>
 
+## Что нового в 1.3
+
+- Добавлена диагностика зависаний Chromium Renderer и учёт восстановления.
+- Повторные callback-события одного зависания не учитываются как отдельные эпизоды.
+- При завершении Renderer приложение пересоздаёт WebView и пытается восстановить открытую страницу.
+- Добавлена диагностика WebView и измерение отдельных показателей навигации и плавности интерфейса.
+- Очистка оперативного кэша WebView выполняется при соответствующем давлении памяти; cookies, локальное хранилище и дисковый кэш сохраняются.
+- В настройках рядом с номером версии добавлена кнопка GitHub с переходом к исходному коду проекта.
+
 ## Скачать и установить
 
-<div align="center">
+**Версия приложения: 1.3** · versionCode 20
 
-### Последняя опубликованная версия — AI Web 1.2
+APK и опубликованные версии доступны на странице релизов GitHub. Если версия 1.3 ещё не отображается в списке релизов, публикация APK отдельно от сборки ещё не завершена.
 
-<a href="https://github.com/Sargarus666/AI-Web/releases/download/Aii/AI-Web-1.2.apk">
-  <img src="https://img.shields.io/badge/СКАЧАТЬ- AI_Web_1.2_APK-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Скачать AI Web 1.2 APK" />
+<a href="https://github.com/Sargarus666/AI-Web/releases">
+  <img src="https://img.shields.io/badge/ОТКРЫТЬ-Релизы_GitHub-8B5CF6?style=for-the-badge&logo=github&logoColor=white" alt="Открыть релизы AI Web" />
 </a>
-
-<p><a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">Открыть страницу релиза</a></p>
-
-</div>
-
-1. Скачайте APK по кнопке выше.
-2. Откройте загруженный файл на Android.
-3. Если система запросит разрешение, разрешите установку приложений из используемого браузера или файлового менеджера.
-
-Архив распаковывать не нужно. Устанавливайте только APK из опубликованного релиза.
 
 ## Совместимость
 
 - Android 6.0 (API 23) или новее.
 - Требуется подключение к интернету.
 - Для отображения сайтов используется Android System WebView или совместимый системный компонент.
-- Доступность сервисов зависит от региона, сети и правил самих поставщиков.
+- Доступность ИИ-сервисов зависит от региона, сети и правил самих поставщиков.
 
 ## Технологии
 
 Kotlin · Android SDK · Android System WebView · AndroidX WebKit · Gradle · GitHub Actions
 
-## Разработка и обратная связь
+## Проект
 
 - **Автор:** [Sargarus666](https://github.com/Sargarus666)
 - **Исходный код:** [Sargarus666/AI-Web](https://github.com/Sargarus666/AI-Web)
-- **История версий:** [Releases](https://github.com/Sargarus666/AI-Web/releases)
-- **Проблемы и предложения:** [Issues](https://github.com/Sargarus666/AI-Web/issues)
+- **Релизы:** [Все версии AI Web](https://github.com/Sargarus666/AI-Web/releases)
+- **Обратная связь:** [Сообщить о проблеме](https://github.com/Sargarus666/AI-Web/issues)
 - **Обсуждение:** [Тема AI Web на 4PDA](https://4pda.to/forum/index.php?showtopic=1077922&view=findpost&p=146645057)
 
 ---
 
 <details>
 <summary><strong>История изменений</strong></summary>
+
+### 1.3 — Стабильность и диагностика WebView
+- Добавлен контроль зависаний Chromium Renderer и учёт восстановления.
+- Добавлено восстановление WebView после завершения Renderer.
+- Добавлена диагностика WebView, показателей навигации и плавности интерфейса.
+- Добавлена очистка оперативного кэша при критическом давлении памяти без удаления cookies и локальных данных.
+- Добавлена кнопка перехода к GitHub в настройках.
 
 ### 1.2 — Свои ИИ-сервисы и улучшения браузера
 - Добавлено управление собственными ИИ-сервисами: название, адрес и иконка.
