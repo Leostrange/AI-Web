@@ -695,6 +695,10 @@ class MainActivity : Activity() {
      * A terminated WebView instance is never reused.
      */
     private fun recoverFromRendererTermination(terminatedView: WebView) {
+        // A stale or duplicate termination callback must not destroy the replacement WebView
+        // or increment diagnostics more than once for the same renderer failure.
+        if (terminatedView !== webView) return
+
         // A terminated renderer cannot deliver the matching responsive callback.
         // Reset the tracker and ignore any late callbacks from the replaced WebView.
         rendererResponsivenessTracker.reset()
