@@ -1015,10 +1015,25 @@ class MainActivity : Activity() {
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     setTextColor(foreground())
                 })
-                addView(TextView(this@MainActivity).apply {
-                    text = "Версия ${appVersion()}"
-                    textSize = 11f
-                    setTextColor(muted())
+                addView(LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    addView(TextView(this@MainActivity).apply {
+                        text = "Версия ${appVersion()}"
+                        textSize = 11f
+                        setTextColor(muted())
+                    })
+                    addView(ImageView(this@MainActivity).apply {
+                        setImageResource(R.drawable.ic_github)
+                        setColorFilter(foreground())
+                        contentDescription = "Открыть проект AI Web на GitHub"
+                        isClickable = true
+                        isFocusable = true
+                        setPadding(dp(8), dp(2), dp(4), dp(2))
+                        setOnClickListener {
+                            openExternalLink(Uri.parse("https://github.com/Sargarus666/AI-Web"))
+                        }
+                    }, LinearLayout.LayoutParams(dp(32), dp(28)))
                 })
             })
         })
