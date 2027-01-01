@@ -7,7 +7,7 @@
 
   <p>
     <a href="https://github.com/Sargarus666/AI-Web/releases/tag/Aii">
-      <img src="https://img.shields.io/badge/Последний_релиз-1.2-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Последний опубликованный релиз 1.2" />
+      <img src="https://img.shields.io/badge/Подготовлена_версия-1.3-8B5CF6?style=for-the-badge&logo=android&logoColor=white" alt="Подготовлена версия AI Web 1.3" />
     </a>
     <a href="https://github.com/Sargarus666/AI-Web/actions/workflows/android.yml">
       <img src="https://img.shields.io/github/actions/workflow/status/Sargarus666/AI-Web/android.yml.svg?branch=main&style=for-the-badge&label=%D0%A1%D0%B1%D0%BE%D1%80%D0%BA%D0%B0&logo=githubactions&logoColor=white" alt="Статус сборки" />
@@ -116,7 +116,15 @@
 ## История изменений
 
 <details>
-<summary><strong>1.2</strong> — Свои ИИ-сервисы и улучшения браузера (последняя версия)</summary>
+<summary><strong>1.3</strong> — Подготовлена новая подписанная сборка</summary>
+
+- Подготовлена подписанная сборка AI Web 1.3.
+- Версия приложения: 1.3 (versionCode 20).
+
+</details>
+
+<details>
+<summary><strong>1.2</strong> — Свои ИИ-сервисы и улучшения браузера (последний опубликованный релиз)</summary>
 
 - Добавлено управление собственными ИИ-сервисами: название, адрес и иконка; пользовательские сервисы доступны в отдельном разделе и настройках.
 - Переработана боковая навигация: разделы «ИИ-сервисы» и «Мои ИИ», адаптивная ширина панели.
